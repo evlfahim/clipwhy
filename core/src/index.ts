@@ -25,3 +25,4 @@ export function createClip(input: Omit<ClipEntry, "id" | "timestamp" | "pinned" 
 export * from "./capture.js";
 export * from "./store.js";
 export * from "./provenance.js";
+export * from "./search.js";

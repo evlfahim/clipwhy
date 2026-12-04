@@ -1,6 +1,6 @@
 import {
   captureClip, searchClips, exportWhySheet, sortPinnedFirst, togglePin,
-  filterSensitive, isSensitiveEntry, setWhy, validateWhy,
+  filterSensitive, setWhy, validateWhy, pasteText,
   type ClipEntry, type ExportFormat
 } from "@clipwhy/core";
 import { LocalStorageClipStore } from "./store";
@@ -11,6 +11,7 @@ const app = document.getElementById("app")!;
 let query = "";
 let showSensitive = false;
 let selectedIndex = 0;
+let currentClips: ClipEntry[] = [];
 
 const fmtTime = (iso: string) => {
   const d = new Date(iso);
@@ -43,7 +44,7 @@ function render() {
       <input id="search" type="search" placeholder="Search content, app, why… (Ctrl+K)" value="${escapeHtml(query)}" autocomplete="off" />
       <div id="status" class="status"></div>
     </header>
-    <ul id="list" class="list"></ul>
+    <ul id="list" class="list" role="listbox" aria-label="Clip history"></ul>
     <footer><span id="count"></span></footer>
   `;
   bind();
@@ -56,13 +57,11 @@ function setStatus(msg: string) {
 }
 
 async function refresh() {
-  const clips = await getClips();
+  currentClips = await getClips();
+  if (selectedIndex >= currentClips.length) selectedIndex = Math.max(0, currentClips.length - 1);
   const list = document.getElementById("list")!;
-  const count = document.getElementById("count")!;
-  count.textContent = `${clips.length} clip${clips.length === 1 ? "" : "s"}`;
-  if (selectedIndex >= clips.length) selectedIndex = Math.max(0, clips.length - 1);
-  list.innerHTML = clips.map((c, i) => `
-    <li class="clip ${i === selectedIndex ? "selected" : ""} ${c.sensitive ? "sensitive" : ""}" data-id="${c.id}">
+  list.innerHTML = currentClips.map((c, i) => `
+    <li class="clip ${i === selectedIndex ? "selected" : ""} ${c.sensitive ? "sensitive" : ""}" data-id="${c.id}" role="option" aria-selected="${i === selectedIndex}">
       <div class="meta">
         <span class="app">${escapeHtml(c.sourceApp)}</span>
         <span class="time">${escapeHtml(fmtTime(c.timestamp))}</span>
@@ -79,8 +78,12 @@ async function refresh() {
       </div>
     </li>
   `).join("") || `<li class="empty">No clips yet — click “+ Capture clipboard”.</li>`;
+  const count = document.getElementById("count");
+  if (count) count.textContent = `${currentClips.length} clip${currentClips.length === 1 ? "" : "s"}`;
+  const sel = list.querySelector<HTMLElement>(`.clip[data-id="${currentClips[selectedIndex]?.id}"]`);
+  sel?.scrollIntoView({ block: "nearest" });
   list.querySelectorAll<HTMLElement>(".clip").forEach(li => {
-    li.addEventListener("click", () => { selectedIndex = clips.findIndex(c => c.id === li.dataset.id); refresh(); });
+    li.addEventListener("click", () => { selectedIndex = currentClips.findIndex(c => c.id === li.dataset.id); refresh(); });
   });
   list.querySelectorAll<HTMLButtonElement>("button[data-act]").forEach(btn => {
     btn.addEventListener("click", async (e) => {
@@ -90,13 +93,18 @@ async function refresh() {
   });
 }
 
+async function pasteEntry(entry: ClipEntry) {
+  // Plain-text paste only — never rich/HTML.
+  await navigator.clipboard.writeText(pasteText(entry));
+  setStatus("Copied to clipboard (plain text)");
+}
+
 async function handleAction(act: string, id: string) {
   const clips = await store.list();
   const entry = clips.find(c => c.id === id);
   if (!entry) return;
   if (act === "paste") {
-    await navigator.clipboard.writeText(entry.content);
-    setStatus("Copied to clipboard");
+    await pasteEntry(entry);
   } else if (act === "pin") {
     await togglePin(store, id);
   } else if (act === "del") {
@@ -110,6 +118,17 @@ async function handleAction(act: string, id: string) {
     }
   }
   refresh();
+}
+
+function moveSelection(delta: number) {
+  if (currentClips.length === 0) return;
+  selectedIndex = Math.min(currentClips.length - 1, Math.max(0, selectedIndex + delta));
+  refresh();
+}
+
+function focusSearch() {
+  const search = document.getElementById("search") as HTMLInputElement | null;
+  if (search) { search.focus(); search.select(); }
 }
 
 function bind() {
@@ -146,24 +165,27 @@ function bind() {
   document.getElementById("export-csv")!.addEventListener("click", () => doExport("csv"));
 
   document.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); search.focus(); search.select(); return; }
+    const target = e.target as HTMLElement;
+    const inSearch = target === search;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); focusSearch(); return; }
+    if (e.key === "/" && !inSearch && target.tagName !== "INPUT" && target.tagName !== "TEXTAREA") { e.preventDefault(); focusSearch(); return; }
     if (e.key === "Escape") { (document.activeElement as HTMLElement)?.blur?.(); return; }
-    if (document.activeElement === search && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      const clips = [];
-      getClips().then(c => {
-        const n = c.length;
-        selectedIndex = e.key === "ArrowDown" ? Math.min(n - 1, selectedIndex + 1) : Math.max(0, selectedIndex - 1);
-        refresh();
-      });
+      moveSelection(e.key === "ArrowDown" ? 1 : -1);
       return;
     }
-    if (e.key === "Enter" && document.activeElement === search) {
+    if (e.key === "Enter") {
       e.preventDefault();
-      getClips().then(c => {
-        const entry = c[selectedIndex];
-        if (entry) handleAction("paste", entry.id);
-      });
+      const entry = currentClips[selectedIndex];
+      if (entry) pasteEntry(entry);
+      return;
+    }
+    if (e.key === " " && !inSearch && target.tagName !== "BUTTON" && target.tagName !== "INPUT") {
+      e.preventDefault();
+      const entry = currentClips[selectedIndex];
+      if (entry) handleAction("pin", entry.id);
+      return;
     }
   });
 }

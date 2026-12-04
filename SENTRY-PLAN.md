@@ -39,7 +39,7 @@ Core logic lives in a separate `@clipwhy/core` package (capture, store, search, 
 - [x] 8. Add keyboard-first navigation (search, arrow keys, Enter to paste) and plain-text paste; verify manually and via a smoke test
 - [x] 9. Wire the core library as the single source of truth for the UI; verify the web app imports only `@clipwhy/core`
 - [x] 10. Write the README: what ClipWhy does, how to run locally (`npm install && npm run dev`), how to export, and how to turn it into a browser extension (thin wrapper over `@clipwhy/core`)
-- [ ] 11. Point @clipwhy/core main/types/exports at dist and exclude test files from the build
+- [x] 11. Point @clipwhy/core main/types/exports at dist and exclude test files from the build
 - [ ] 12. Align CORE_VERSION with core/package.json and root package.json
 - [ ] 13. Fix the README export example and parseExport behavior for Markdown
 - [ ] 14. Implement real source-app detection or clearly label the web stub and make the why-note editable at capture time

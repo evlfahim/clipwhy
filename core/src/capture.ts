@@ -1,4 +1,5 @@
 import { createClip, type ClipEntry } from "./index.js";
+import { suggestWhy } from "./provenance.js";
 
 export interface ClipboardReader {
   readText(): Promise<string>;
@@ -27,13 +28,9 @@ export async function captureClip(opts: CaptureOptions): Promise<ClipEntry | nul
       sourceApp = d.sourceApp || "unknown";
     } catch { /* keep unknown */ }
   }
-  return createClip({
-    content: text,
-    sourceApp,
-    timestamp: now.toISOString(),
-    why: opts.why ?? "",
-    sensitive: opts.sensitive ?? false
-  });
+  const base = { content: text, sourceApp, timestamp: now.toISOString(), sensitive: opts.sensitive ?? false };
+  const why = opts.why ?? suggestWhy({ content: text, sourceApp });
+  return createClip({ ...base, why });
 }
 
 export class StubClipboardReader implements ClipboardReader {

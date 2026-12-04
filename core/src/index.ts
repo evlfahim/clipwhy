@@ -27,3 +27,4 @@ export * from "./store.js";
 export * from "./provenance.js";
 export * from "./search.js";
 export * from "./export.js";
+export * from "./pin.js";

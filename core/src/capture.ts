@@ -1,5 +1,6 @@
 import { createClip, type ClipEntry } from "./index.js";
 import { suggestWhy } from "./provenance.js";
+import { isPasswordManagerApp } from "./pin.js";
 
 export interface ClipboardReader {
   readText(): Promise<string>;
@@ -28,7 +29,8 @@ export async function captureClip(opts: CaptureOptions): Promise<ClipEntry | nul
       sourceApp = d.sourceApp || "unknown";
     } catch { /* keep unknown */ }
   }
-  const base = { content: text, sourceApp, timestamp: now.toISOString(), sensitive: opts.sensitive ?? false };
+  const sensitive = opts.sensitive ?? isPasswordManagerApp(sourceApp);
+  const base = { content: text, sourceApp, timestamp: now.toISOString(), sensitive };
   const why = opts.why ?? suggestWhy({ content: text, sourceApp });
   return createClip({ ...base, why });
 }

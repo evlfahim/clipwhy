@@ -33,7 +33,7 @@ npm run build     # build @clipwhy/core
 In the UI, click **Export JSON**, **Export Markdown**, or **Export CSV** — the file downloads immediately.
 
 - **JSON**: full round-trip-safe array of clip entries (`id`, `content`, `sourceApp`, `timestamp`, `why`, `pinned`, `sensitive`).
-- **Markdown**: a `# ClipWhy — Why-Sheet` table (source, timestamp, why, content).
+- **Markdown**: a `# ClipWhy — Why-Sheet` table (source, timestamp, why, content). Round-trips via `parseExport(md, "markdown")` (content/source/timestamp/why; `id`, `pinned`, `sensitive` are not preserved).
 - **CSV**: RFC-4180-ish quoting, one row per clip.
 
 From the library:
@@ -42,7 +42,7 @@ From the library:
 import { exportWhySheet, parseExport } from "@clipwhy/core";
 
 const md = exportWhySheet(clips, "markdown");
-const clips2 = parseExport(md, "markdown"); // round-trip
+const clips2 = parseExport(md, "markdown"); // round-trip (id/pinned/sensitive not preserved)
 ```
 
 ## Architecture

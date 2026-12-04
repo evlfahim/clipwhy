@@ -21,7 +21,11 @@ export function parseJSON(raw: string): ClipEntry[] {
 }
 
 function mdEscape(s: string): string {
-  return s.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\n/g, " ");
+  return s.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/\|/g, "\\|");
+}
+
+function mdUnescape(s: string): string {
+  return s.replace(/\\(.)/g, (_m, c) => (c === "n" ? "\n" : c === "|" ? "|" : c === "\\" ? "\\" : "\\" + c));
 }
 
 export function exportMarkdown(entries: ClipEntry[]): string {
@@ -33,8 +37,7 @@ export function exportMarkdown(entries: ClipEntry[]): string {
   lines.push("| # | Source | Timestamp | Why | Content |");
   lines.push("|---|--------|-----------|-----|---------|");
   entries.forEach((e, i) => {
-    const content = e.content.replace(/\s+/g, " ").slice(0, 120);
-    lines.push(`| ${i + 1} | ${mdEscape(e.sourceApp)} | ${mdEscape(e.timestamp)} | ${mdEscape(e.why)} | ${mdEscape(content)} |`);
+    lines.push(`| ${i + 1} | ${mdEscape(e.sourceApp)} | ${mdEscape(e.timestamp)} | ${mdEscape(e.why)} | ${mdEscape(e.content)} |`);
   });
   return lines.join("\n");
 }
@@ -103,11 +106,44 @@ export function exportWhySheet(entries: ClipEntry[], format: ExportFormat): stri
   }
 }
 
+export function parseMarkdown(raw: string): ClipEntry[] {
+  const rows = raw.split(/\r?\n/).filter((l) => l.trim().startsWith("|"));
+  const data = rows.filter((l) => !/^\|\s*#/.test(l.trim()) && !/^\|[\s:|-]+\|$/.test(l.trim()));
+  return data.map((l) => {
+    const cells = splitMdRow(l);
+    return {
+      id: "",
+      content: mdUnescape(cells[4] ?? ""),
+      sourceApp: mdUnescape(cells[1] ?? "unknown"),
+      timestamp: mdUnescape(cells[2] ?? ""),
+      why: mdUnescape(cells[3] ?? ""),
+      pinned: false,
+      sensitive: false
+    };
+  });
+}
+
+function splitMdRow(line: string): string[] {
+  const cells: string[] = [];
+  let cur = "";
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === "\\" && i + 1 < line.length) { cur += c + line[i + 1]; i++; continue; }
+    if (c === "|") { cells.push(cur); cur = ""; continue; }
+    cur += c;
+  }
+  cells.push(cur);
+  // drop leading/trailing empty cells from the outer pipes
+  if (cells.length > 0 && cells[0].trim() === "") cells.shift();
+  if (cells.length > 0 && cells[cells.length - 1].trim() === "") cells.pop();
+  return cells.map((c) => c.trim());
+}
+
 export function parseExport(raw: string, format: ExportFormat): ClipEntry[] {
   switch (format) {
     case "json": return parseJSON(raw);
     case "csv": return parseCSV(raw);
-    case "markdown": throw new Error("Markdown export is not round-trippable; use JSON or CSV");
+    case "markdown": return parseMarkdown(raw);
   }
 }
 

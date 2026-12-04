@@ -1,4 +1,4 @@
-export const CORE_VERSION = "0.1.0";
+export const CORE_VERSION = "0.2.0";
 
 export interface ClipEntry {
   id: string;
@@ -21,3 +21,6 @@ export function createClip(input: Omit<ClipEntry, "id" | "timestamp" | "pinned" 
     sensitive: input.sensitive ?? false
   };
 }
+
+export * from "./capture.js";
+export * from "./store.js";

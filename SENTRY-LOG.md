@@ -1,0 +1,2 @@
+- 2026-12-05 01:34 Step 1 done: Scaffolded ClipWhy monorepo: core/ (@clipwhy/core TS library with ClipEntry type + createClip), web/ (@clipwhy/web plain HTML/TS UI + tiny static server), root package.json with npm workspaces, tsconfig.base.json + per-package tsconfigs, vitest config. npm install succeeded; npm test passes (2 harness tests); npm run typecheck passes.
+- 2026-12-05 01:40 Step 2 done: capture module (captureClip, ClipboardReader, SourceDetector, stubs) + JSON/Memory stores in @clipwhy/core; 9 new unit tests; npm test (11 pass) and typecheck clean.

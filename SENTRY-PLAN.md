@@ -30,7 +30,7 @@ Core logic lives in a separate `@clipwhy/core` package (capture, store, search, 
 
 ## Steps
 - [x] 1. Scaffold the repo: TypeScript project with `core/` (library) and `web/` (UI) packages, package.json, tsconfig, and a test runner (vitest); run `npm test` to confirm the harness passes
-- [ ] 2. Implement the clipboard capture module: read clipboard text, detect source app/window, timestamp, and store entries in a local JSON/SQLite store; add unit tests for capture and storage
+- [x] 2. Implement the clipboard capture module: read clipboard text, detect source app/window, timestamp, and store entries in a local JSON/SQLite store; add unit tests for capture and storage
 - [ ] 3. Implement the provenance model: each entry carries source app, timestamp, and an editable 'why' note; add tests for note creation/update and validation
 - [ ] 4. Implement fuzzy search over content, source app, and why-notes; add tests with a fixture history
 - [ ] 5. Implement one-click paste-back and export (JSON/Markdown/CSV) of the why-sheet; add tests for export format and round-trip

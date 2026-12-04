@@ -38,4 +38,4 @@ Core logic lives in a separate `@clipwhy/core` package (capture, store, search, 
 - [x] 7. Build the local web UI: search box, history list with source/timestamp/why, one-click paste and export buttons; verify it runs with `npm run dev`
 - [x] 8. Add keyboard-first navigation (search, arrow keys, Enter to paste) and plain-text paste; verify manually and via a smoke test
 - [x] 9. Wire the core library as the single source of truth for the UI; verify the web app imports only `@clipwhy/core`
-- [ ] 10. Write the README: what ClipWhy does, how to run locally (`npm install && npm run dev`), how to export, and how to turn it into a browser extension (thin wrapper over `@clipwhy/core`)
+- [x] 10. Write the README: what ClipWhy does, how to run locally (`npm install && npm run dev`), how to export, and how to turn it into a browser extension (thin wrapper over `@clipwhy/core`)

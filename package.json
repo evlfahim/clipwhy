@@ -1,0 +1,21 @@
+{
+  "name": "clipwhy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first clipboard why-sheet: every copied snippet linked to its source app, timestamp, and why it was copied.",
+  "type": "module",
+  "workspaces": [
+    "core",
+    "web"
+  ],
+  "scripts": {
+    "build": "npm run build -w @clipwhy/core",
+    "test": "vitest run",
+    "dev": "npm run dev -w @clipwhy/web",
+    "typecheck": "tsc --noEmit -p core && tsc --noEmit -p web"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.9"
+  }
+}

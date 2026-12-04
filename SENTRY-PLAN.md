@@ -29,7 +29,7 @@ TypeScript + Node.js core library (clipboard capture, storage, search, export) w
 Core logic lives in a separate `@clipwhy/core` package (capture, store, search, export, provenance) with no UI imports; the web app and a future browser extension both consume it, so the extension is a thin wrapper (content script + popup) around the same library
 
 ## Steps
-- [ ] 1. Scaffold the repo: TypeScript project with `core/` (library) and `web/` (UI) packages, package.json, tsconfig, and a test runner (vitest); run `npm test` to confirm the harness passes
+- [x] 1. Scaffold the repo: TypeScript project with `core/` (library) and `web/` (UI) packages, package.json, tsconfig, and a test runner (vitest); run `npm test` to confirm the harness passes
 - [ ] 2. Implement the clipboard capture module: read clipboard text, detect source app/window, timestamp, and store entries in a local JSON/SQLite store; add unit tests for capture and storage
 - [ ] 3. Implement the provenance model: each entry carries source app, timestamp, and an editable 'why' note; add tests for note creation/update and validation
 - [ ] 4. Implement fuzzy search over content, source app, and why-notes; add tests with a fixture history

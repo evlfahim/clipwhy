@@ -1,0 +1,13 @@
+{
+  "name": "@clipwhy/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@clipwhy/core": "*"
+  }
+}

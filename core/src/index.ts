@@ -1,0 +1,23 @@
+export const CORE_VERSION = "0.1.0";
+
+export interface ClipEntry {
+  id: string;
+  content: string;
+  sourceApp: string;
+  timestamp: string;
+  why: string;
+  pinned: boolean;
+  sensitive: boolean;
+}
+
+export function createClip(input: Omit<ClipEntry, "id" | "timestamp" | "pinned" | "sensitive"> & Partial<Pick<ClipEntry, "id" | "timestamp" | "pinned" | "sensitive">>): ClipEntry {
+  return {
+    id: input.id ?? crypto.randomUUID(),
+    content: input.content,
+    sourceApp: input.sourceApp,
+    timestamp: input.timestamp ?? new Date().toISOString(),
+    why: input.why,
+    pinned: input.pinned ?? false,
+    sensitive: input.sensitive ?? false
+  };
+}

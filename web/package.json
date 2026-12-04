@@ -4,10 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node server.mjs",
-    "build": "tsc -p tsconfig.json"
+    "build": "node build.mjs && cp src/style.css dist/style.css",
+    "dev": "npm run build && node server.mjs",
+    "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "@clipwhy/core": "*"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
   }
 }

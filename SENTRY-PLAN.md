@@ -33,7 +33,7 @@ Core logic lives in a separate `@clipwhy/core` package (capture, store, search, 
 - [x] 2. Implement the clipboard capture module: read clipboard text, detect source app/window, timestamp, and store entries in a local JSON/SQLite store; add unit tests for capture and storage
 - [x] 3. Implement the provenance model: each entry carries source app, timestamp, and an editable 'why' note; add tests for note creation/update and validation
 - [x] 4. Implement fuzzy search over content, source app, and why-notes; add tests with a fixture history
-- [ ] 5. Implement one-click paste-back and export (JSON/Markdown/CSV) of the why-sheet; add tests for export format and round-trip
+- [x] 5. Implement one-click paste-back and export (JSON/Markdown/CSV) of the why-sheet; add tests for export format and round-trip
 - [ ] 6. Add pinned snippets and sensitive-entry exclusion (skip password-manager-marked entries); add tests
 - [ ] 7. Build the local web UI: search box, history list with source/timestamp/why, one-click paste and export buttons; verify it runs with `npm run dev`
 - [ ] 8. Add keyboard-first navigation (search, arrow keys, Enter to paste) and plain-text paste; verify manually and via a smoke test

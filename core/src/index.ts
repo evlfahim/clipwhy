@@ -26,3 +26,4 @@ export * from "./capture.js";
 export * from "./store.js";
 export * from "./provenance.js";
 export * from "./search.js";
+export * from "./export.js";

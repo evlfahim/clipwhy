@@ -4,7 +4,7 @@ Local-first clipboard **why-sheet**: every copied snippet is linked to its sourc
 
 ## What it does
 
-- Captures clipboard text and records **source app**, **timestamp**, and an editable **why** note per clip.
+- Captures clipboard text and records **source app**, **timestamp**, and an editable **why** note per clip. The web app's source-app detector is a clearly-labelled stub (browsers cannot report the OS source app); it reports `browser` and shows a `(stub)` badge. A desktop/extension wrapper can supply a real `SourceDetector`. The why-note is editable at capture time via a prompt, and later via "Edit why".
 - **Fuzzy search** across content, source app, and why-notes.
 - **One-click paste** back (plain text) and **one-click export** (JSON / Markdown / CSV) of the why-sheet.
 - **Pinned snippets** and **sensitive-entry exclusion** (password-manager-marked entries are auto-flagged and hidden by default).

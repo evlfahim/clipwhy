@@ -42,4 +42,4 @@ Core logic lives in a separate `@clipwhy/core` package (capture, store, search, 
 - [x] 11. Point @clipwhy/core main/types/exports at dist and exclude test files from the build
 - [x] 12. Align CORE_VERSION with core/package.json and root package.json
 - [x] 13. Fix the README export example and parseExport behavior for Markdown
-- [ ] 14. Implement real source-app detection or clearly label the web stub and make the why-note editable at capture time
+- [x] 14. Implement real source-app detection or clearly label the web stub and make the why-note editable at capture time

@@ -1,9 +1,10 @@
 import {
   captureClip, searchClips, exportWhySheet, sortPinnedFirst, togglePin,
   filterSensitive, setWhy, validateWhy, pasteText,
-  type ClipEntry, type ExportFormat
+  type ClipEntry, type ExportFormat, suggestWhy
 } from "@clipwhy/core";
 import { LocalStorageClipStore } from "./store";
+import { BrowserSourceDetector } from "./source";
 
 const store = new LocalStorageClipStore();
 const app = document.getElementById("app")!;
@@ -63,7 +64,7 @@ async function refresh() {
   list.innerHTML = currentClips.map((c, i) => `
     <li class="clip ${i === selectedIndex ? "selected" : ""} ${c.sensitive ? "sensitive" : ""}" data-id="${c.id}" role="option" aria-selected="${i === selectedIndex}">
       <div class="meta">
-        <span class="app">${escapeHtml(c.sourceApp)}</span>
+        <span class="app">${escapeHtml(c.sourceApp)}${c.sourceApp === "browser" ? ' <span class="stub" title="Web stub: browsers cannot report the OS source app">(stub)</span>' : ""}</span>
         <span class="time">${escapeHtml(fmtTime(c.timestamp))}</span>
         ${c.pinned ? '<span class="pin">📌</span>' : ""}
         ${c.sensitive ? '<span class="badge">sensitive</span>' : ""}
@@ -140,10 +141,18 @@ function bind() {
   document.getElementById("capture")!.addEventListener("click", async () => {
     try {
       const text = await navigator.clipboard.readText();
-      const clip = await captureClip({
-        reader: { readText: async () => text },
-        detector: { detect: async () => ({ sourceApp: "browser" }) }
-      });
+      if (!text.trim()) { setStatus("Clipboard is empty"); return; }
+      const suggested = suggestWhy({ content: text, sourceApp: "browser" });
+      const why = prompt("Why was this copied? (editable)", suggested);
+      if (why === null) { setStatus("Capture cancelled"); return; }
+      let clip;
+      try {
+        clip = await captureClip({
+          reader: { readText: async () => text },
+          detector: new BrowserSourceDetector(),
+          why: validateWhy(why)
+        });
+      } catch (err: any) { setStatus(err.message); return; }
       if (!clip) { setStatus("Clipboard is empty"); return; }
       await store.add(clip);
       setStatus("Captured");
